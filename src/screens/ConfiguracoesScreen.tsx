@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import {
     buscarNotificacoesAtivas,
@@ -10,6 +11,7 @@ import { BackButton } from "../components/BackButton";
 
 export function ConfiguracoesScreen({ navigation }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
     const [notificacoesAtivas, setNotificacoesAtivas] = useState(true);
     const [loading, setLoading] = useState(true);
 
@@ -38,8 +40,8 @@ export function ConfiguracoesScreen({ navigation }: any) {
     }
 
     return (
-        <ScrollView style={styles.flex} contentContainerStyle={styles.container}>
-            <View style={styles.header}>
+        <View style={styles.flex}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
 
                 <View style={styles.headerRow}>
                     <View style={styles.backButtonWrapper}>
@@ -50,31 +52,34 @@ export function ConfiguracoesScreen({ navigation }: any) {
                 </View>
             </View>
 
-            <View style={styles.content}>
-                <View style={styles.optionRow}>
+            <ScrollView style={styles.scrollArea} contentContainerStyle={styles.container}>
+                <View style={styles.content}>
+                    <View style={styles.optionRow}>
 
-                    <View style={styles.optionTextContainer}>
-                        <Text style={styles.optionTitle}>Notificações</Text>
+                        <View style={styles.optionTextContainer}>
+                            <Text style={styles.optionTitle}>Notificações</Text>
 
-                        <Text style={styles.optionDescricao}>
-                            Receber avisos sobre orçamentos, ordens e lembretes.
-                        </Text>
+                            <Text style={styles.optionDescricao}>
+                                Receber avisos sobre orçamentos, ordens e lembretes.
+                            </Text>
+                        </View>
+
+                        <Switch
+                            value={notificacoesAtivas}
+                            onValueChange={handleToggle}
+                            disabled={loading}
+                            trackColor={{ false: colors.border, true: colors.primary }}
+                        />
                     </View>
-
-                    <Switch
-                        value={notificacoesAtivas}
-                        onValueChange={handleToggle}
-                        disabled={loading}
-                        trackColor={{ false: colors.border, true: colors.primary }}
-                    />
                 </View>
-            </View>
-        </ScrollView>
+            </ScrollView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
     flex: { flex: 1, backgroundColor: colors.background },
+    scrollArea: { flex: 1 },
     container: { flexGrow: 1 },
     header: {
         backgroundColor: colors.primary,

@@ -2,6 +2,7 @@ import React, { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import { listarClientes } from "../services/clientesService";
 import { listarOrdensServico } from "../services/ordensServicoService";
@@ -53,6 +54,7 @@ function formatarDataHoje(): string {
 
 export function DashboardScreen({ navigation }: any) {
     const { user, logout } = useAuth();
+    const insets = useSafeAreaInsets();
     const [loggingOut, setLoggingOut] = useState(false);
     const [logoutError, setLogoutError] = useState<string | null>(null);
 
@@ -171,7 +173,7 @@ export function DashboardScreen({ navigation }: any) {
     return (
         <View style={styles.flex}>
             {/* Header e Próximo passo ficam FIXOS, fora do ScrollView */}
-            <View style={styles.header}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
                 <View style={styles.headerTopRow}>
                     <TouchableOpacity onPress={() => navigation.openDrawer()}>
 
@@ -211,6 +213,7 @@ export function DashboardScreen({ navigation }: any) {
             <ScrollView style={styles.scrollArea} contentContainerStyle={styles.scrollContent}>
                 <View style={styles.cardsGrid}>
                     <View style={styles.card}>
+                        
                         <Text style={[styles.cardValue, { color: colors.info }]}>{quantidadeServicosAtivos}</Text>
 
                         <View style={styles.cardBottomRow}>
@@ -232,6 +235,7 @@ export function DashboardScreen({ navigation }: any) {
 
                     <View style={styles.card}>
                         <Text style={[styles.cardValue, { color: colors.info }]}>{quantidadeClientes}</Text>
+
                         <View style={styles.cardBottomRow}>
 
                             <Text style={styles.cardLabel}>Clientes</Text>
@@ -282,6 +286,7 @@ export function DashboardScreen({ navigation }: any) {
                                 onPress={() => navigation.navigate("DetalhesOrdem", { ordemId: ordem.id })}
                             >
                                 <View style={styles.compromissoDot} />
+
                                 <View style={styles.compromissoInfo}>
                                     <Text style={styles.compromissoCliente}>{ordem.clienteNome}</Text>
 

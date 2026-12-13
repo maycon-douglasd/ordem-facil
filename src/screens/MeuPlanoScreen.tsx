@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import { buscarPlanoUsuario } from "../services/usuarioService";
 import { Plano } from "../types/usuario";
@@ -8,6 +9,7 @@ import { BackButton } from "../components/BackButton";
 
 export function MeuPlanoScreen({ navigation }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
     const [plano, setPlano] = useState<Plano | null>(null);
 
     useEffect(() => {
@@ -30,8 +32,8 @@ export function MeuPlanoScreen({ navigation }: any) {
     }
 
     return (
-        <ScrollView style={styles.flex} contentContainerStyle={styles.container}>
-            <View style={styles.header}>
+        <View style={styles.flex}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
 
                 <View style={styles.headerRow}>
 
@@ -43,6 +45,7 @@ export function MeuPlanoScreen({ navigation }: any) {
                 </View>
             </View>
 
+            <ScrollView style={styles.scrollArea} contentContainerStyle={styles.container}>
             <View style={styles.content}>
                 <View style={[styles.planoCard, plano === "gratis" && styles.planoCardAtivo]}>
 
@@ -97,12 +100,14 @@ export function MeuPlanoScreen({ navigation }: any) {
                     )}
                 </View>
             </View>
-        </ScrollView>
+            </ScrollView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
     flex: { flex: 1, backgroundColor: colors.background },
+    scrollArea: { flex: 1 },
     container: { flexGrow: 1 },
     centered: {
         flex: 1,

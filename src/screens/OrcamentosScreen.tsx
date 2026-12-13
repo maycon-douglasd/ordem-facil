@@ -11,6 +11,7 @@ import {
     View,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import {
     atualizarStatusOrcamento,
@@ -26,6 +27,7 @@ import { Button } from "../components/Button";
 
 export function OrcamentosScreen({ navigation }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
 
     const [orcamentos, setOrcamentos] = useState<Orcamento[]>([]);
     const [loading, setLoading] = useState(true);
@@ -137,9 +139,6 @@ export function OrcamentosScreen({ navigation }: any) {
                 "Orçamento aprovado",
                 `O orçamento de ${orcamentoParaAprovar.clienteNome} foi aprovado e uma ordem de serviço foi criada.`
             );
-
-            setOrcamentoParaAprovar(null);
-            Alert.alert("Sucesso", "Orçamento aprovado! A ordem de serviço foi criada.");
         } catch (err: any) {
             Alert.alert("Erro", err?.message ?? "Não foi possível aprovar o orçamento.");
         } finally {
@@ -169,7 +168,7 @@ export function OrcamentosScreen({ navigation }: any) {
 
     return (
         <View style={styles.flex}>
-            <View style={styles.header}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
                 <View style={styles.headerRow}>
 
                     <View style={styles.backButtonWrapper}>
@@ -248,7 +247,7 @@ export function OrcamentosScreen({ navigation }: any) {
             />
 
             <TouchableOpacity
-                style={styles.fab}
+                style={[styles.fab, { bottom: insets.bottom + spacing.lg }]}
                 onPress={() => navigation.navigate("NovoOrcamento")}
             >
                 <Text style={styles.fabText}>+ Novo orçamento</Text>
@@ -263,11 +262,13 @@ export function OrcamentosScreen({ navigation }: any) {
                 <View style={styles.modalOverlay}>
                     <View style={styles.modalContent}>
                         <Text style={styles.modalTitle}>Aprovar orçamento</Text>
+                        
                         <Text style={styles.modalSubtitle}>
                             Informe quando o serviço será realizado. Isso vai gerar uma nova Ordem de Serviço.
                         </Text>
 
                         <Text style={styles.modalLabel}>Data</Text>
+
                         <TextInput
                             style={styles.modalInput}
                             placeholder="DD/MM/AAAA"
@@ -277,6 +278,7 @@ export function OrcamentosScreen({ navigation }: any) {
                         />
 
                         <Text style={styles.modalLabel}>Hora</Text>
+
                         <TextInput
                             style={styles.modalInput}
                             placeholder="HH:MM"

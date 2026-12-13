@@ -7,6 +7,7 @@ import {
     Text,
     View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../contexts/AuthContext";
 import { Button } from "../../components/Button";
 import { TextField } from "../../components/TextField";
@@ -15,6 +16,7 @@ import { validateLoginForm } from "../../utils/validators";
 
 export function LoginScreen({ navigation }: any) {
     const { login } = useAuth();
+    const insets = useSafeAreaInsets();
 
     const [email, setEmail] = useState("");
     const [senha, setSenha] = useState("");
@@ -51,7 +53,7 @@ export function LoginScreen({ navigation }: any) {
             behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
             <ScrollView
-                contentContainerStyle={styles.container}
+                contentContainerStyle={[styles.container, { paddingTop: insets.top + spacing.lg }]}
                 keyboardShouldPersistTaps="handled"
             >
                 <View style={styles.header}>
@@ -69,7 +71,7 @@ export function LoginScreen({ navigation }: any) {
                         onChangeText={setEmail}
                         editable={!loading}
                     />
-                    
+
                     <TextField
                         label="Senha"
                         placeholder="Sua senha"

@@ -9,6 +9,7 @@ import {
     View,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import {
     listarNotificacoes,
@@ -22,6 +23,7 @@ import { BackButton } from "../components/BackButton";
 
 export function NotificacoesScreen({ navigation }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
 
     const [notificacoes, setNotificacoes] = useState<Notificacao[]>([]);
     const [loading, setLoading] = useState(true);
@@ -100,7 +102,7 @@ export function NotificacoesScreen({ navigation }: any) {
 
     return (
         <View style={styles.flex}>
-            <View style={styles.header}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
 
                 <View style={styles.headerRow}>
 

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
     Alert,
     Modal,
@@ -22,6 +23,7 @@ import { enviarPeloWhatsapp } from "../utils/whatsapp";
 
 export function DetalhesOrcamentoScreen({ navigation, route }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
     const orcamentoId: string = route.params?.orcamentoId;
 
     const [orcamento, setOrcamento] = useState<Orcamento | null>(null);
@@ -164,8 +166,8 @@ export function DetalhesOrcamentoScreen({ navigation, route }: any) {
     const statusInfo = getStatusInfo(orcamento.status);
 
     return (
-        <ScrollView style={styles.flex} contentContainerStyle={styles.container}>
-            <View style={styles.header}>
+        <View style={styles.flex}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
 
                 <View style={styles.headerRow}>
 
@@ -179,102 +181,105 @@ export function DetalhesOrcamentoScreen({ navigation, route }: any) {
                 </View>
             </View>
 
-            <View style={styles.content}>
-                <View style={[styles.statusBadge, { backgroundColor: statusInfo.fundo }]}>
+            <ScrollView style={styles.scrollArea} contentContainerStyle={styles.container}>
+                <View style={styles.content}>
+                    <View style={[styles.statusBadge, { backgroundColor: statusInfo.fundo }]}>
 
-                    <Text style={[styles.statusText, { color: statusInfo.cor }]}>{statusInfo.texto}</Text>
-                </View>
-
-                <Text style={styles.sectionLabel}>Cliente</Text>
-
-                <Text style={styles.sectionValue}>{orcamento.clienteNome}</Text>
-
-                <Text style={styles.sectionLabel}>Itens</Text>
-                {orcamento.itens.map((item, index) => (
-                    <View key={index} style={styles.itemRow}>
-
-                        <Text style={styles.itemDescricao}>{item.descricao}</Text>
-
-                        <Text style={styles.itemValor}>R$ {item.valor.toFixed(2).replace(".", ",")}</Text>
+                        <Text style={[styles.statusText, { color: statusInfo.cor }]}>{statusInfo.texto}</Text>
                     </View>
-                ))}
 
-                <View style={styles.totalRow}>
-                    <Text style={styles.totalLabel}>Total</Text>
+                    <Text style={styles.sectionLabel}>Cliente</Text>
 
-                    <Text style={styles.totalValor}>R$ {orcamento.total.toFixed(2).replace(".", ",")}</Text>
-                </View>
+                    <Text style={styles.sectionValue}>{orcamento.clienteNome}</Text>
 
-                <Button label="📤 Enviar pelo WhatsApp" onPress={handleEnviarWhatsapp} style={styles.whatsappButton} />
+                    <Text style={styles.sectionLabel}>Itens</Text>
+                    {orcamento.itens.map((item, index) => (
+                        <View key={index} style={styles.itemRow}>
 
-                {orcamento.status === "pendente" && (
-                    <Button
-                        label="Aprovar orçamento"
-                        variant="secondary"
-                        onPress={abrirModalAprovacao}
-                        style={styles.approveButton}
-                    />
-                )}
+                            <Text style={styles.itemDescricao}>{item.descricao}</Text>
 
-                <Button
-                    label="Editar"
-                    variant="secondary"
-                    onPress={() => navigation.navigate("EditarOrcamento", { orcamentoId: orcamento.id })}
-                />
-            </View>
+                            <Text style={styles.itemValor}>R$ {item.valor.toFixed(2).replace(".", ",")}</Text>
+                        </View>
+                    ))}
 
-            <Modal
-                visible={modalAprovarVisivel}
-                animationType="slide"
-                transparent
-                onRequestClose={() => setModalAprovarVisivel(false)}
-            >
-                <View style={styles.modalOverlay}>
-                    <View style={styles.modalContent}>
+                    <View style={styles.totalRow}>
+                        <Text style={styles.totalLabel}>Total</Text>
 
-                        <Text style={styles.modalTitle}>Aprovar orçamento</Text>
+                        <Text style={styles.totalValor}>R$ {orcamento.total.toFixed(2).replace(".", ",")}</Text>
+                    </View>
 
-                        <Text style={styles.modalSubtitle}>
-                            Informe quando o serviço será realizado. Isso vai gerar uma nova Ordem de Serviço.
-                        </Text>
+                    <Button label="📤 Enviar pelo WhatsApp" onPress={handleEnviarWhatsapp} style={styles.whatsappButton} />
 
-                        <Text style={styles.modalLabel}>Data</Text>
-
-                        <TextInput
-                            style={styles.modalInput}
-                            placeholder="DD/MM/AAAA"
-                            placeholderTextColor={colors.textSecondary}
-                            value={dataAgendada}
-                            onChangeText={setDataAgendada}
-                        />
-
-                        <Text style={styles.modalLabel}>Hora</Text>
-
-                        <TextInput
-                            style={styles.modalInput}
-                            placeholder="HH:MM"
-                            placeholderTextColor={colors.textSecondary}
-                            value={horaAgendada}
-                            onChangeText={setHoraAgendada}
-                        />
-
-                        <Button label="Confirmar aprovação" onPress={confirmarAprovacao} loading={aprovando} />
+                    {orcamento.status === "pendente" && (
                         <Button
-                            label="Cancelar"
+                            label="Aprovar orçamento"
                             variant="secondary"
-                            onPress={() => setModalAprovarVisivel(false)}
-                            disabled={aprovando}
-                            style={styles.modalCancelButton}
+                            onPress={abrirModalAprovacao}
+                            style={styles.approveButton}
                         />
-                    </View>
+                    )}
+
+                    <Button
+                        label="Editar"
+                        variant="secondary"
+                        onPress={() => navigation.navigate("EditarOrcamento", { orcamentoId: orcamento.id })}
+                    />
                 </View>
-            </Modal>
-        </ScrollView>
+
+                <Modal
+                    visible={modalAprovarVisivel}
+                    animationType="slide"
+                    transparent
+                    onRequestClose={() => setModalAprovarVisivel(false)}
+                >
+                    <View style={styles.modalOverlay}>
+                        <View style={styles.modalContent}>
+
+                            <Text style={styles.modalTitle}>Aprovar orçamento</Text>
+
+                            <Text style={styles.modalSubtitle}>
+                                Informe quando o serviço será realizado. Isso vai gerar uma nova Ordem de Serviço.
+                            </Text>
+
+                            <Text style={styles.modalLabel}>Data</Text>
+
+                            <TextInput
+                                style={styles.modalInput}
+                                placeholder="DD/MM/AAAA"
+                                placeholderTextColor={colors.textSecondary}
+                                value={dataAgendada}
+                                onChangeText={setDataAgendada}
+                            />
+
+                            <Text style={styles.modalLabel}>Hora</Text>
+
+                            <TextInput
+                                style={styles.modalInput}
+                                placeholder="HH:MM"
+                                placeholderTextColor={colors.textSecondary}
+                                value={horaAgendada}
+                                onChangeText={setHoraAgendada}
+                            />
+
+                            <Button label="Confirmar aprovação" onPress={confirmarAprovacao} loading={aprovando} />
+                            <Button
+                                label="Cancelar"
+                                variant="secondary"
+                                onPress={() => setModalAprovarVisivel(false)}
+                                disabled={aprovando}
+                                style={styles.modalCancelButton}
+                            />
+                        </View>
+                    </View>
+                </Modal>
+            </ScrollView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
     flex: { flex: 1, backgroundColor: colors.background },
+    scrollArea: { flex: 1 },
     container: { flexGrow: 1 },
     centered: {
         flex: 1,

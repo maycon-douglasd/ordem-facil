@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, radius, spacing } from "../theme/colors";
 import { BackButton } from "../components/BackButton";
 import { enviarPeloWhatsapp } from "../utils/whatsapp";
@@ -28,6 +29,7 @@ const PERGUNTAS_FREQUENTES = [
 ];
 
 export function CentralAjudaScreen({ navigation }: any) {
+    const insets = useSafeAreaInsets();
     const [perguntaAberta, setPerguntaAberta] = useState<number | null>(null);
 
     function alternarPergunta(index: number) {
@@ -47,8 +49,8 @@ export function CentralAjudaScreen({ navigation }: any) {
     }
 
     return (
-        <ScrollView style={styles.flex} contentContainerStyle={styles.container}>
-            <View style={styles.header}>
+        <View style={styles.flex}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
                 <View style={styles.headerRow}>
 
                     <View style={styles.backButtonWrapper}>
@@ -59,48 +61,51 @@ export function CentralAjudaScreen({ navigation }: any) {
                 </View>
             </View>
 
-            <View style={styles.content}>
-                <Text style={styles.sectionTitle}>Perguntas frequentes</Text>
+            <ScrollView style={styles.scrollArea} contentContainerStyle={styles.container}>
+                <View style={styles.content}>
+                    <Text style={styles.sectionTitle}>Perguntas frequentes</Text>
 
-                {PERGUNTAS_FREQUENTES.map((item, index) => (
-                    <TouchableOpacity
-                        key={index}
-                        style={styles.perguntaCard}
-                        onPress={() => alternarPergunta(index)}
-                    >
-                        <View style={styles.perguntaHeaderRow}>
-                            <Text style={styles.perguntaTexto}>{item.pergunta}</Text>
+                    {PERGUNTAS_FREQUENTES.map((item, index) => (
+                        <TouchableOpacity
+                            key={index}
+                            style={styles.perguntaCard}
+                            onPress={() => alternarPergunta(index)}
+                        >
+                            <View style={styles.perguntaHeaderRow}>
+                                <Text style={styles.perguntaTexto}>{item.pergunta}</Text>
 
-                            <Text style={styles.perguntaIcone}>
-                                {perguntaAberta === index ? "−" : "+"}
-                            </Text>
-                        </View>
+                                <Text style={styles.perguntaIcone}>
+                                    {perguntaAberta === index ? "−" : "+"}
+                                </Text>
+                            </View>
 
-                        {perguntaAberta === index && (
-                            <Text style={styles.respostaTexto}>{item.resposta}</Text>
-                        )}
+                            {perguntaAberta === index && (
+                                <Text style={styles.respostaTexto}>{item.resposta}</Text>
+                            )}
+                        </TouchableOpacity>
+                    ))}
+
+                    <Text style={styles.sectionTitle}>Precisa de mais ajuda?</Text>
+
+                    <TouchableOpacity style={styles.suporteButton} onPress={handleFalarComSuporte}>
+
+                        <Text style={styles.suporteButtonText}>💬 Falar com suporte</Text>
                     </TouchableOpacity>
-                ))}
 
-                <Text style={styles.sectionTitle}>Precisa de mais ajuda?</Text>
-
-                <TouchableOpacity style={styles.suporteButton} onPress={handleFalarComSuporte}>
-
-                    <Text style={styles.suporteButtonText}>💬 Falar com suporte</Text>
-                </TouchableOpacity>
-
-                <View style={styles.linksLegais}>
-                    <TouchableOpacity onPress={handleAbrirPoliticas}>
-                        <Text style={styles.linkLegal}>Política de Privacidade e Termos de Uso</Text>
-                    </TouchableOpacity>
+                    <View style={styles.linksLegais}>
+                        <TouchableOpacity onPress={handleAbrirPoliticas}>
+                            <Text style={styles.linkLegal}>Política de Privacidade e Termos de Uso</Text>
+                        </TouchableOpacity>
+                    </View>
                 </View>
-            </View>
-        </ScrollView>
+            </ScrollView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
     flex: { flex: 1, backgroundColor: colors.background },
+    scrollArea: { flex: 1 },
     container: { flexGrow: 1 },
     header: {
         backgroundColor: colors.primary,

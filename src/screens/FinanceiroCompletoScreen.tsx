@@ -9,6 +9,7 @@ import {
     View,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import { listarOrdensServico } from "../services/ordensServicoService";
 import { listarDespesas, excluirDespesa } from "../services/despesasService";
@@ -18,6 +19,7 @@ import { BackButton } from "../components/BackButton";
 
 export function FinanceiroCompletoScreen({ navigation }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
 
     const [recebido, setRecebido] = useState(0);
     const [aReceber, setAReceber] = useState(0);
@@ -99,12 +101,9 @@ export function FinanceiroCompletoScreen({ navigation }: any) {
     const lucro = recebido - totalDespesas;
 
     return (
-        <ScrollView
-            style={styles.flex}
-            contentContainerStyle={styles.container}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
-        >
-            <View style={styles.header}>
+        <View style={styles.flex}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
+                
                 <View style={styles.headerRow}>
 
                     <View style={styles.backButtonWrapper}>
@@ -116,88 +115,95 @@ export function FinanceiroCompletoScreen({ navigation }: any) {
                 </View>
             </View>
 
-            <View style={styles.content}>
-                <View style={styles.resumoGrid}>
+            <ScrollView
+                style={styles.scrollArea}
+                contentContainerStyle={styles.container}
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
+            >
+                <View style={styles.content}>
+                    <View style={styles.resumoGrid}>
 
-                    <View style={styles.resumoCard}>
+                        <View style={styles.resumoCard}>
 
-                        <Text style={[styles.resumoValor, { color: colors.success }]}>
+                            <Text style={[styles.resumoValor, { color: colors.success }]}>
 
-                            R$ {recebido.toFixed(2).replace(".", ",")}
-                        </Text>
-
-                        <Text style={styles.resumoLabel}>Recebido</Text>
-                    </View>
-
-                    <View style={styles.resumoCard}>
-                        <Text style={[styles.resumoValor, { color: colors.warning }]}>
-                            R$ {aReceber.toFixed(2).replace(".", ",")}
-                        </Text>
-
-                        <Text style={styles.resumoLabel}>A receber</Text>
-                    </View>
-
-                    <View style={styles.resumoCard}>
-                        <Text style={[styles.resumoValor, { color: colors.danger }]}>
-                            R$ {totalDespesas.toFixed(2).replace(".", ",")}
-                        </Text>
-
-                        <Text style={styles.resumoLabel}>Despesas</Text>
-                    </View>
-
-                    <View style={styles.resumoCard}>
-                        <Text style={[styles.resumoValor, { color: colors.info }]}>
-                            R$ {lucro.toFixed(2).replace(".", ",")}
-                        </Text>
-
-                        <Text style={styles.resumoLabel}>Lucro</Text>
-                    </View>
-                </View>
-
-                <View style={styles.sectionHeaderRow}>
-                    <Text style={styles.sectionTitle}>Despesas</Text>
-
-                    <TouchableOpacity onPress={() => navigation.navigate("NovaDespesa")}>
-                        <Text style={styles.sectionLink}>+ Nova despesa</Text>
-                    </TouchableOpacity>
-                </View>
-
-                {despesas.length === 0 ? (
-                    <View style={styles.emptyStateBox}>
-                        <Text style={styles.emptyStateText}>Nenhuma despesa registrada ainda.</Text>
-                    </View>
-                ) : (
-                    despesas.map((despesa) => (
-                        <View key={despesa.id} style={styles.despesaCard}>
-                            <View style={styles.despesaInfo}>
-
-                                <Text style={styles.despesaDescricao}>{despesa.descricao}</Text>
-
-                                <Text style={styles.despesaData}>{despesa.data}</Text>
-
-                            </View>
-
-                            <Text style={styles.despesaValor}>
-                                R$ {despesa.valor.toFixed(2).replace(".", ",")}
+                                R$ {recebido.toFixed(2).replace(".", ",")}
                             </Text>
 
-                            <TouchableOpacity
-                                onPress={() => handleExcluirDespesa(despesa)}
-                                style={styles.deleteButton}
-                                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                            >
-                                <Text style={styles.deleteButtonText}>×</Text>
-                            </TouchableOpacity>
+                            <Text style={styles.resumoLabel}>Recebido</Text>
                         </View>
-                    ))
-                )}
-            </View>
-        </ScrollView>
+
+                        <View style={styles.resumoCard}>
+                            <Text style={[styles.resumoValor, { color: colors.warning }]}>
+                                R$ {aReceber.toFixed(2).replace(".", ",")}
+                            </Text>
+
+                            <Text style={styles.resumoLabel}>A receber</Text>
+                        </View>
+
+                        <View style={styles.resumoCard}>
+                            <Text style={[styles.resumoValor, { color: colors.danger }]}>
+                                R$ {totalDespesas.toFixed(2).replace(".", ",")}
+                            </Text>
+
+                            <Text style={styles.resumoLabel}>Despesas</Text>
+                        </View>
+
+                        <View style={styles.resumoCard}>
+                            <Text style={[styles.resumoValor, { color: colors.info }]}>
+                                R$ {lucro.toFixed(2).replace(".", ",")}
+                            </Text>
+
+                            <Text style={styles.resumoLabel}>Lucro</Text>
+                        </View>
+                    </View>
+
+                    <View style={styles.sectionHeaderRow}>
+                        <Text style={styles.sectionTitle}>Despesas</Text>
+
+                        <TouchableOpacity onPress={() => navigation.navigate("NovaDespesa")}>
+                            <Text style={styles.sectionLink}>+ Nova despesa</Text>
+                        </TouchableOpacity>
+                    </View>
+
+                    {despesas.length === 0 ? (
+                        <View style={styles.emptyStateBox}>
+                            <Text style={styles.emptyStateText}>Nenhuma despesa registrada ainda.</Text>
+                        </View>
+                    ) : (
+                        despesas.map((despesa) => (
+                            <View key={despesa.id} style={styles.despesaCard}>
+                                <View style={styles.despesaInfo}>
+
+                                    <Text style={styles.despesaDescricao}>{despesa.descricao}</Text>
+
+                                    <Text style={styles.despesaData}>{despesa.data}</Text>
+
+                                </View>
+
+                                <Text style={styles.despesaValor}>
+                                    R$ {despesa.valor.toFixed(2).replace(".", ",")}
+                                </Text>
+
+                                <TouchableOpacity
+                                    onPress={() => handleExcluirDespesa(despesa)}
+                                    style={styles.deleteButton}
+                                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                                >
+                                    <Text style={styles.deleteButtonText}>×</Text>
+                                </TouchableOpacity>
+                            </View>
+                        ))
+                    )}
+                </View>
+            </ScrollView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
     flex: { flex: 1, backgroundColor: colors.background },
+    scrollArea: { flex: 1 },
     container: { flexGrow: 1 },
     centered: {
         flex: 1,

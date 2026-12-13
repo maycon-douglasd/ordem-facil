@@ -1,5 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, radius, spacing } from "../theme/colors";
 import { BackButton } from "../components/BackButton";
 
@@ -9,9 +10,11 @@ import { BackButton } from "../components/BackButton";
 // upgrade por cima. Isso costuma converter melhor do que uma mensagem
 // de bloqueio simples, porque dá um "gostinho" concreto do valor.
 export function FinanceiroBloqueadoScreen({ navigation }: any) {
+    const insets = useSafeAreaInsets();
+
     return (
         <View style={styles.flex}>
-            <View style={styles.header}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
 
                 <View style={styles.headerRow}>
 

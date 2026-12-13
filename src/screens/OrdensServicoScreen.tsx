@@ -9,6 +9,7 @@ import {
     View,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import { excluirOrdemServico, listarOrdensServico } from "../services/ordensServicoService";
 import { OrdemServico, StatusOrdem } from "../types/ordemServico";
@@ -18,6 +19,7 @@ import { BackButton } from "../components/BackButton";
 
 export function OrdensServicoScreen({ navigation }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
 
     const [ordens, setOrdens] = useState<OrdemServico[]>([]);
     const [loading, setLoading] = useState(true);
@@ -100,11 +102,12 @@ export function OrdensServicoScreen({ navigation }: any) {
 
     return (
         <View style={styles.flex}>
-            <View style={styles.header}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
                 <View style={styles.headerRow}>
                     <View style={styles.backButtonWrapper}>
                         <BackButton onPress={() => navigation.goBack()} />
                     </View>
+
                     <Text style={styles.headerTitle}>Ordens de Serviço</Text>
                 </View>
             </View>
@@ -149,6 +152,7 @@ export function OrdensServicoScreen({ navigation }: any) {
                             </View>
 
                             <Text style={styles.ordemCliente}>{item.clienteNome}</Text>
+
                             <View style={styles.ordemBottomRow}>
                                 <Text style={styles.ordemData}>
                                     {item.dataAgendada} - {item.horaAgendada}
@@ -168,7 +172,7 @@ export function OrdensServicoScreen({ navigation }: any) {
             />
 
             <TouchableOpacity
-                style={styles.fab}
+                style={[styles.fab, { bottom: insets.bottom + spacing.xl }]}
                 onPress={() => navigation.navigate("NovaOrdemServico")}
             >
                 <Text style={styles.fabText}>+ Nova ordem de serviço</Text>

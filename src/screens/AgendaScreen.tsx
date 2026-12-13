@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import { listarOrdensServico } from "../services/ordensServicoService";
 import { OrdemServico } from "../types/ordemServico";
@@ -36,6 +37,7 @@ function getRotuloData(dataAgendada: string): string {
 
 export function AgendaScreen({ navigation }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
 
     const [ordens, setOrdens] = useState<OrdemServico[]>([]);
     const [loading, setLoading] = useState(true);
@@ -103,13 +105,14 @@ export function AgendaScreen({ navigation }: any) {
     return (
         <View style={styles.flex}>
 
-            <View style={styles.header}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
                 <View style={styles.headerRow}>
 
                     <View style={styles.backButtonWrapper}>
 
                         <BackButton onPress={() => navigation.goBack()} />
                     </View>
+                    
                     <Text style={styles.headerTitle}>Agenda</Text>
                 </View>
             </View>
@@ -169,12 +172,12 @@ const styles = StyleSheet.create({
         color: colors.textSecondary,
         fontSize: 14,
     },
-      header: {
-    backgroundColor: colors.primary,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingHorizontal: spacing.lg,
-  },
+    header: {
+        backgroundColor: colors.primary,
+        paddingTop: spacing.lg,
+        paddingBottom: spacing.md,
+        paddingHorizontal: spacing.lg,
+    },
     headerRow: {
         alignItems: "center",
         justifyContent: "center",

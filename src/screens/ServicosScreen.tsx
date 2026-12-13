@@ -9,6 +9,7 @@ import {
     View,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import { excluirServico, listarServicos } from "../services/servicosService";
 import { Servico } from "../types/servico";
@@ -18,6 +19,7 @@ import { BackButton } from "../components/BackButton";
 
 export function ServicosScreen({ navigation }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
 
     const [servicos, setServicos] = useState<Servico[]>([]);
     const [loading, setLoading] = useState(true);
@@ -87,7 +89,7 @@ export function ServicosScreen({ navigation }: any) {
 
     return (
         <View style={styles.flex}>
-            <View style={styles.header}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
                 <View style={styles.headerRow}>
 
                     <View style={styles.backButtonWrapper}>
@@ -131,6 +133,7 @@ export function ServicosScreen({ navigation }: any) {
                                 R$ {item.valorPadrao.toFixed(2).replace(".", ",")}
                             </Text>
                         </View>
+                        
                         <TouchableOpacity
                             onPress={() => handleExcluir(item)}
                             style={styles.deleteButton}

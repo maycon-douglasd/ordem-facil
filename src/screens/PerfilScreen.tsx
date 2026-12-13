@@ -1,15 +1,17 @@
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import { colors, radius, spacing } from "../theme/colors";
 import { BackButton } from "../components/BackButton";
 
 export function PerfilScreen({ navigation }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
 
     return (
-        <ScrollView style={styles.flex} contentContainerStyle={styles.container}>
-            <View style={styles.header}>
+        <View style={styles.flex}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
 
                 <View style={styles.headerRow}>
                     <View style={styles.backButtonWrapper}>
@@ -21,28 +23,31 @@ export function PerfilScreen({ navigation }: any) {
                 </View>
             </View>
 
-            <View style={styles.content}>
-                <View style={styles.avatarCircle}>
+            <ScrollView style={styles.scrollArea} contentContainerStyle={styles.container}>
+                <View style={styles.content}>
+                    <View style={styles.avatarCircle}>
 
-                    <Text style={styles.avatarLetra}>
-                        {user?.displayName?.charAt(0).toUpperCase() ?? "?"}
-                    </Text>
+                        <Text style={styles.avatarLetra}>
+                            {user?.displayName?.charAt(0).toUpperCase() ?? "?"}
+                        </Text>
+                    </View>
+
+                    <Text style={styles.label}>Nome</Text>
+
+                    <Text style={styles.valor}>{user?.displayName ?? "Não informado"}</Text>
+
+                    <Text style={styles.label}>E-mail</Text>
+
+                    <Text style={styles.valor}>{user?.email ?? "Não informado"}</Text>
                 </View>
-
-                <Text style={styles.label}>Nome</Text>
-
-                <Text style={styles.valor}>{user?.displayName ?? "Não informado"}</Text>
-
-                <Text style={styles.label}>E-mail</Text>
-
-                <Text style={styles.valor}>{user?.email ?? "Não informado"}</Text>
-            </View>
-        </ScrollView>
+            </ScrollView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
     flex: { flex: 1, backgroundColor: colors.background },
+    scrollArea: { flex: 1 },
     container: { flexGrow: 1 },
     header: {
         backgroundColor: colors.primary,

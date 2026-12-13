@@ -7,6 +7,7 @@ import {
     Text,
     View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../contexts/AuthContext";
 import { Button } from "../../components/Button";
 import { TextField } from "../../components/TextField";
@@ -15,6 +16,7 @@ import { validateRegisterForm } from "../../utils/validators";
 
 export function RegisterScreen({ navigation }: any) {
     const { cadastrar } = useAuth();
+    const insets = useSafeAreaInsets();
 
     const [nome, setNome] = useState("");
     const [email, setEmail] = useState("");
@@ -52,11 +54,12 @@ export function RegisterScreen({ navigation }: any) {
             behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
             <ScrollView
-                contentContainerStyle={styles.container}
+                contentContainerStyle={[styles.container, { paddingTop: insets.top + spacing.lg }]}
                 keyboardShouldPersistTaps="handled"
             >
                 <View style={styles.header}>
                     <Text style={styles.title}>Criar conta</Text>
+                    
                     <Text style={styles.subtitle}>Comece a organizar seus serviços agora.</Text>
                 </View>
 
@@ -70,7 +73,7 @@ export function RegisterScreen({ navigation }: any) {
                         onChangeText={setEmail}
                         editable={!loading}
                     />
-                    
+
                     <TextField
                         label="Senha"
                         placeholder="Mínimo 6 caracteres"

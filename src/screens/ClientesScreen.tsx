@@ -9,6 +9,7 @@ import {
     View,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import { excluirCliente, listarClientes } from "../services/clientesService";
 import { Cliente } from "../types/cliente";
@@ -18,6 +19,7 @@ import { BackButton } from "../components/BackButton";
 
 export function ClientesScreen({ navigation }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
 
     const [clientes, setClientes] = useState<Cliente[]>([]);
     const [loading, setLoading] = useState(true);
@@ -91,7 +93,7 @@ export function ClientesScreen({ navigation }: any) {
 
     return (
         <View style={styles.flex}>
-            <View style={styles.header}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
                 <View style={styles.headerRow}>
 
                     <View style={styles.backButtonWrapper}>

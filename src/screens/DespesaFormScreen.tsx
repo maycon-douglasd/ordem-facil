@@ -7,6 +7,7 @@ import {
     Text,
     View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import { Button } from "../components/Button";
 import { TextField } from "../components/TextField";
@@ -19,6 +20,7 @@ import { BackButton } from "../components/BackButton";
 
 export function DespesaFormScreen({ navigation }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
 
     const [descricao, setDescricao] = useState("");
     const [valor, setValor] = useState("");
@@ -75,19 +77,23 @@ export function DespesaFormScreen({ navigation }: any) {
             style={styles.flex}
             behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-            <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-                <View style={styles.header}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
 
-                    <View style={styles.headerRow}>
+                <View style={styles.headerRow}>
 
-                        <View style={styles.backButtonWrapper}>
-                            <BackButton onPress={() => navigation.goBack()} />
-                        </View>
-
-                        <Text style={styles.headerTitle}>Nova despesa</Text>
+                    <View style={styles.backButtonWrapper}>
+                        <BackButton onPress={() => navigation.goBack()} />
                     </View>
-                </View>
 
+                    <Text style={styles.headerTitle}>Nova despesa</Text>
+                </View>
+            </View>
+
+            <ScrollView
+                style={styles.scrollArea}
+                contentContainerStyle={styles.container}
+                keyboardShouldPersistTaps="handled"
+            >
                 <View style={styles.content}>
                     <TextField
                         label="Descrição *"
@@ -133,6 +139,7 @@ export function DespesaFormScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
     flex: { flex: 1, backgroundColor: colors.background },
+    scrollArea: { flex: 1 },
     container: { flexGrow: 1 },
     header: {
         backgroundColor: colors.primary,

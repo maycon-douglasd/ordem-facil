@@ -7,6 +7,7 @@ import {
     Text,
     View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import { Button } from "../components/Button";
 import { TextField } from "../components/TextField";
@@ -24,6 +25,7 @@ import { temConexaoComInternet, MENSAGEM_SEM_CONEXAO } from "../utils/conexao";
 
 export function ClienteFormScreen({ navigation, route }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
 
     // Se veio um clienteId pela navegação, estamos editando um cliente
     // existente. Se não veio nada, estamos criando um cliente novo.
@@ -174,7 +176,10 @@ export function ClienteFormScreen({ navigation, route }: any) {
             style={styles.flex}
             behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-            <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+            <ScrollView
+                contentContainerStyle={[styles.container, { paddingTop: insets.top + spacing.lg }]}
+                keyboardShouldPersistTaps="handled"
+            >
                 <Text style={styles.title}>
                     {modoEdicao ? "Editar cliente" : "Novo cliente"}
                 </Text>

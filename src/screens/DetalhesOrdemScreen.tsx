@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../contexts/AuthContext";
 import { colors, radius, spacing } from "../theme/colors";
@@ -17,6 +18,7 @@ import { enviarPeloWhatsapp } from "../utils/whatsapp";
 
 export function DetalhesOrdemScreen({ navigation, route }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
     const ordemId: string = route.params?.ordemId;
 
     const [ordem, setOrdem] = useState<OrdemServico | null>(null);
@@ -147,8 +149,8 @@ export function DetalhesOrdemScreen({ navigation, route }: any) {
     ];
 
     return (
-        <ScrollView style={styles.flex} contentContainerStyle={styles.container}>
-            <View style={styles.header}>
+        <View style={styles.flex}>
+            <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
                 <View style={styles.headerRow}>
 
                     <View style={styles.backButtonWrapper}>
@@ -159,88 +161,91 @@ export function DetalhesOrdemScreen({ navigation, route }: any) {
                 </View>
             </View>
 
-            <View style={styles.content}>
-                <View style={[styles.statusBadge, { backgroundColor: statusInfo.fundo }]}>
+            <ScrollView style={styles.scrollArea} contentContainerStyle={styles.container}>
+                <View style={styles.content}>
+                    <View style={[styles.statusBadge, { backgroundColor: statusInfo.fundo }]}>
 
-                    <Text style={[styles.statusText, { color: statusInfo.cor }]}>{statusInfo.texto}</Text>
-                </View>
-
-                <Text style={styles.sectionLabel}>Cliente</Text>
-
-                <Text style={styles.sectionValue}>{ordem.clienteNome}</Text>
-
-                <Text style={styles.sectionLabel}>Data e hora</Text>
-
-                <Text style={styles.sectionValue}>
-                    {ordem.dataAgendada} - {ordem.horaAgendada}
-                </Text>
-
-                <Text style={styles.sectionLabel}>Itens</Text>
-                {ordem.itens.map((item, index) => (
-                    <View key={index} style={styles.itemRow}>
-                        <Text style={styles.itemDescricao}>{item.descricao}</Text>
-
-                        <Text style={styles.itemValor}>R$ {item.valor.toFixed(2).replace(".", ",")}</Text>
+                        <Text style={[styles.statusText, { color: statusInfo.cor }]}>{statusInfo.texto}</Text>
                     </View>
-                ))}
 
-                <View style={styles.totalRow}>
-                    <Text style={styles.totalLabel}>Total</Text>
+                    <Text style={styles.sectionLabel}>Cliente</Text>
 
-                    <Text style={styles.totalValor}>R$ {ordem.total.toFixed(2).replace(".", ",")}</Text>
-                </View>
+                    <Text style={styles.sectionValue}>{ordem.clienteNome}</Text>
 
-                {ehProfissional && (
-                    <Button
-                        label="📤 Confirmar pelo WhatsApp"
-                        onPress={handleEnviarWhatsapp}
-                        style={styles.whatsappButton}
-                    />
-                )}
+                    <Text style={styles.sectionLabel}>Data e hora</Text>
 
-                <Button
-                    label="Editar ordem"
-                    variant="secondary"
-                    onPress={() => navigation.navigate("EditarOrdemServico", { ordemId: ordem.id })}
-                    style={styles.editButton}
-                />
-
-
-                <TouchableOpacity
-                    style={[styles.pagoButton, ordem.pago && styles.pagoButtonAtivo]}
-                    onPress={handleTogglePago}
-                >
-                    <Text style={[styles.pagoButtonText, ordem.pago && styles.pagoButtonTextAtivo]}>
-                        {ordem.pago ? "✓ Pago" : "Marcar como pago"}
+                    <Text style={styles.sectionValue}>
+                        {ordem.dataAgendada} - {ordem.horaAgendada}
                     </Text>
-                </TouchableOpacity>
 
-                <Text style={styles.sectionLabel}>Alterar status</Text>
+                    <Text style={styles.sectionLabel}>Itens</Text>
+                    {ordem.itens.map((item, index) => (
+                        <View key={index} style={styles.itemRow}>
+                            <Text style={styles.itemDescricao}>{item.descricao}</Text>
 
-                <View style={styles.statusButtonsRow}>
-                    {statusOptions.map((opcao) => {
-                        const isAtual = ordem.status === opcao.valor;
-                        return (
-                            <TouchableOpacity
-                                key={opcao.valor}
-                                style={[styles.statusButton, isAtual && styles.statusButtonAtivo]}
-                                onPress={() => handleMudarStatus(opcao.valor)}
-                                disabled={atualizandoStatus || isAtual}
-                            >
-                                <Text style={[styles.statusButtonText, isAtual && styles.statusButtonTextAtivo]}>
-                                    {opcao.label}
-                                </Text>
-                            </TouchableOpacity>
-                        );
-                    })}
+                            <Text style={styles.itemValor}>R$ {item.valor.toFixed(2).replace(".", ",")}</Text>
+                        </View>
+                    ))}
+
+                    <View style={styles.totalRow}>
+                        <Text style={styles.totalLabel}>Total</Text>
+
+                        <Text style={styles.totalValor}>R$ {ordem.total.toFixed(2).replace(".", ",")}</Text>
+                    </View>
+
+                    {ehProfissional && (
+                        <Button
+                            label="📤 Confirmar pelo WhatsApp"
+                            onPress={handleEnviarWhatsapp}
+                            style={styles.whatsappButton}
+                        />
+                    )}
+
+                    <Button
+                        label="Editar ordem"
+                        variant="secondary"
+                        onPress={() => navigation.navigate("EditarOrdemServico", { ordemId: ordem.id })}
+                        style={styles.editButton}
+                    />
+
+
+                    <TouchableOpacity
+                        style={[styles.pagoButton, ordem.pago && styles.pagoButtonAtivo]}
+                        onPress={handleTogglePago}
+                    >
+                        <Text style={[styles.pagoButtonText, ordem.pago && styles.pagoButtonTextAtivo]}>
+                            {ordem.pago ? "✓ Pago" : "Marcar como pago"}
+                        </Text>
+                    </TouchableOpacity>
+
+                    <Text style={styles.sectionLabel}>Alterar status</Text>
+
+                    <View style={styles.statusButtonsRow}>
+                        {statusOptions.map((opcao) => {
+                            const isAtual = ordem.status === opcao.valor;
+                            return (
+                                <TouchableOpacity
+                                    key={opcao.valor}
+                                    style={[styles.statusButton, isAtual && styles.statusButtonAtivo]}
+                                    onPress={() => handleMudarStatus(opcao.valor)}
+                                    disabled={atualizandoStatus || isAtual}
+                                >
+                                    <Text style={[styles.statusButtonText, isAtual && styles.statusButtonTextAtivo]}>
+                                        {opcao.label}
+                                    </Text>
+                                </TouchableOpacity>
+                            );
+                        })}
+                    </View>
                 </View>
-            </View>
-        </ScrollView>
+            </ScrollView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
     flex: { flex: 1, backgroundColor: colors.background },
+    scrollArea: { flex: 1 },
     container: { flexGrow: 1 },
     centered: {
         flex: 1,

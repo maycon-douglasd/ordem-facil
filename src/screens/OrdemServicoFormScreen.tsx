@@ -12,6 +12,7 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import { Button } from "../components/Button";
 import { colors, radius, spacing } from "../theme/colors";
@@ -33,6 +34,7 @@ import { LimiteModal } from "../components/LimiteModal";
 
 export function OrdemServicoFormScreen({ navigation, route }: any) {
     const { user } = useAuth();
+    const insets = useSafeAreaInsets();
 
     const ordemId: string | undefined = route.params?.ordemId;
     const modoEdicao = !!ordemId;
@@ -189,7 +191,10 @@ export function OrdemServicoFormScreen({ navigation, route }: any) {
             style={styles.flex}
             behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-            <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+            <ScrollView
+                contentContainerStyle={[styles.container, { paddingTop: insets.top + spacing.lg }]}
+                keyboardShouldPersistTaps="handled"
+            >
                 <Text style={styles.title}>
                     {modoEdicao ? "Editar ordem de serviço" : "Nova ordem de serviço"}
                 </Text>
@@ -281,7 +286,7 @@ export function OrdemServicoFormScreen({ navigation, route }: any) {
                 animationType="slide"
                 onRequestClose={() => setModalClienteVisivel(false)}
             >
-                <View style={styles.modalContainer}>
+                <View style={[styles.modalContainer, { paddingTop: insets.top + spacing.lg }]}>
                     <Text style={styles.modalTitle}>Selecionar cliente</Text>
                     <FlatList
                         data={clientes}
@@ -318,7 +323,7 @@ export function OrdemServicoFormScreen({ navigation, route }: any) {
                 animationType="slide"
                 onRequestClose={() => setModalItemVisivel(false)}
             >
-                <View style={styles.modalContainer}>
+                <View style={[styles.modalContainer, { paddingTop: insets.top + spacing.lg }]}>
                     <Text style={styles.modalTitle}>Adicionar item</Text>
 
                     <Text style={styles.modalSubtitle}>Do catálogo de serviços</Text>

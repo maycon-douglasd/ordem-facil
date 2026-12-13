@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import { Button } from "../components/Button";
 import { colors, radius, spacing } from "../theme/colors";
@@ -32,6 +33,7 @@ import { ItemOrcamento, OrcamentoFormData } from "../types/orcamento";
 
 export function OrcamentoFormScreen({ navigation, route }: any) {
   const { user } = useAuth();
+  const insets = useSafeAreaInsets();
 
   const orcamentoId: string | undefined = route.params?.orcamentoId;
   const modoEdicao = !!orcamentoId;
@@ -203,7 +205,10 @@ export function OrcamentoFormScreen({ navigation, route }: any) {
       style={styles.flex}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[styles.container, { paddingTop: insets.top + spacing.lg }]}
+        keyboardShouldPersistTaps="handled"
+      >
         <Text style={styles.title}>
           {modoEdicao ? "Editar orçamento" : "Novo orçamento"}
         </Text>
@@ -269,7 +274,7 @@ export function OrcamentoFormScreen({ navigation, route }: any) {
         animationType="slide"
         onRequestClose={() => setModalClienteVisivel(false)}
       >
-        <View style={styles.modalContainer}>
+        <View style={[styles.modalContainer, { paddingTop: insets.top + spacing.lg }]}>
           <Text style={styles.modalTitle}>Selecionar cliente</Text>
           <FlatList
             data={clientes}
@@ -306,7 +311,7 @@ export function OrcamentoFormScreen({ navigation, route }: any) {
         animationType="slide"
         onRequestClose={() => setModalItemVisivel(false)}
       >
-        <View style={styles.modalContainer}>
+        <View style={[styles.modalContainer, { paddingTop: insets.top + spacing.lg }]}>
           <Text style={styles.modalTitle}>Adicionar item</Text>
 
           <Text style={styles.modalSubtitle}>Do catálogo de serviços</Text>

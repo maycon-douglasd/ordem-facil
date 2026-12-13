@@ -6,6 +6,7 @@ import {
 } from "@react-navigation/drawer";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import { colors, radius, spacing } from "../theme/colors";
 import { BottomTabNavigator } from "./BottomTabNavigator";
@@ -15,6 +16,7 @@ import { BottomTabNavigator } from "./BottomTabNavigator";
 // abrir/fechar/deslizar; a gente só desenha o que vai dentro.
 function ConteudoMenu(props: DrawerContentComponentProps) {
     const { user, logout } = useAuth();
+    const insets = useSafeAreaInsets();
 
     const opcoes = [
         { label: "Meu perfil", icone: "person-outline" as const, rota: "Perfil" },
@@ -33,7 +35,10 @@ function ConteudoMenu(props: DrawerContentComponentProps) {
     }
 
     return (
-        <DrawerContentScrollView {...props} contentContainerStyle={styles.container}>
+        <DrawerContentScrollView
+            {...props}
+            contentContainerStyle={[styles.container, { paddingTop: insets.top + spacing.lg }]}
+        >
             <View style={styles.perfilHeader}>
                 <View style={styles.avatarCircle}>
 
